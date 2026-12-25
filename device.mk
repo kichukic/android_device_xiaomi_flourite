@@ -114,7 +114,6 @@ PRODUCT_PACKAGES += \
 
 # Dolby Atmos
 PRODUCT_PACKAGES += \
-    LunarisDolby
 
 AUDIO_HAL_DIR := hardware/qcom-caf/sm8650/audio/primary-hal
 
@@ -562,3 +561,6 @@ $(call inherit-product, vendor/xiaomi/flourite/flourite-vendor.mk)
 
 # Optional stock Xiaomi Camera companion tree; Aperture remains a fallback.
 $(call inherit-product-if-exists, device/xiaomi/flourite-miuicamera/device.mk)
+
+# Basic Call Recorder
+$(call inherit-product-if-exists, vendor/bcr/bcr.mk)
