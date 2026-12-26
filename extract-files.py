@@ -42,6 +42,10 @@ def lib_fixup_odm_suffix(lib: str, partition: str, *args, **kwargs):
 def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
     return f'{lib}_{partition}' if partition == 'vendor' else None
 
+def lib_fixup_vendor_copy(lib: str, partition: str, *args, **kwargs):
+    # The stock copy lives in vendor and is also used from ODM.
+    return f'{lib}_vendor' if partition in ('vendor', 'odm') else None
+
 
 lib_fixups: lib_fixups_user_type = {
     **lib_fixups,
@@ -65,6 +69,11 @@ lib_fixups: lib_fixups_user_type = {
         'vendor.qti.imsrtpservice@3.1',
         'vendor.qti.qccvndhal_aidl-V1-ndk',
     ): lib_fixup_vendor_suffix,
+    # PenguinOS builds system_ext variants of these from source.
+    (
+        'vendor.nxp.hardware.nfc@2.0',
+        'vendor.qti.hardware.fm@1.0',
+    ): lib_fixup_vendor_copy,
 }
 
 blob_fixups: blob_fixups_user_type = {
