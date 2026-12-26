@@ -336,6 +336,10 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.keystore.app_attest_key.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.keystore.app_attest_key.xml
 
 # Lineage Health
+# PenguinOS carries this service in vendor/aospa/interfaces/health, so keep the
+# second copy in hardware/lineage/interfaces out of the build.
+PRODUCT_SOURCE_ROOT_DIRS += -hardware/lineage/interfaces/health
+
 PRODUCT_PACKAGES += \
     vendor.lineage.health-service.default
 
