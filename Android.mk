@@ -5,6 +5,20 @@ LOCAL_PATH := $(call my-dir)
 
 ifeq ($(TARGET_DEVICE),flourite)
 
+# The generated vendor/xiaomi/flourite/Android.mk, which is read after this file,
+# adds the firmware images with this LineageOS helper. Without it the calls
+# expand to nothing and the images are left out.
+# $(call add-radio-file-sha1-checked,path,sha1)
+ifndef add-radio-file-sha1-checked
+define add-radio-file-sha1-checked
+  $(eval flourite_radio := $(LOCAL_PATH)/$(1))
+  $(eval flourite_sha1 := $(shell sha1sum "$(flourite_radio)" | cut -d" " -f 1))
+  $(if $(filter $(flourite_sha1),$(2)),
+    $(call add-radio-file,$(1)),
+    $(error $(flourite_radio) SHA1 mismatch ($(flourite_sha1) != $(2))))
+endef
+endif
+
 include kernel/xiaomi/flourite-build/lineage.mk
 
 # Stock ships these PCI helpers as self-contained ARM32 executables on an
