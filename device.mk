@@ -463,7 +463,6 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/qcom-caf/common/libqti-perfd-client \
     hardware/qcom-caf/sm8650 \
     hardware/qcom-caf/sm8650/data-ipa-cfg-mgr \
-    hardware/qcom/wlan/qcwcn/wpa_supplicant_8_lib \
     hardware/xiaomi \
     vendor/qcom/opensource/audio-hal/st-hal-ar-legacy \
     vendor/qcom/opensource/usb/etc
