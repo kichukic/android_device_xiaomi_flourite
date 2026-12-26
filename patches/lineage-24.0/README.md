@@ -28,7 +28,6 @@ hooks, so a returned shell prompt does not mean patch application succeeded.
 Fix the reported error and run the helper again before building.
 
 - 0004 separates the source KeyMint transport from the stock Weaver transport.
-- 0005 limits Treble compatibility tests to older platform versions.
 - 0006 allows the device to select StrongBox declarations by hardware variant.
 - 0007 rejects failed or null HIDL codec configurables before constructing a client.
 - 0008 recognizes ICS haptics in the vibrator HAL and excludes them from generic input handling.

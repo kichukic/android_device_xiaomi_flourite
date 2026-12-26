@@ -26,7 +26,6 @@ fail() {
 # Explicit destinations: never infer the target from the current directory.
 patches=(
     'hardware/nxp/keymint:0004-keymint-isolate-source-transport-soname.patch'
-    'system/sepolicy:0005-sepolicy-test-only-older-platform-versions.patch'
     'hardware/nxp/keymint:0006-keymint-support-sku-manifests.patch'
     'frameworks/av:0007-codec2-reject-invalid-hidl-configurables.patch'
     'vendor/qcom/opensource/vibrator:0008-vibrator-support-ics-haptics.patch'
