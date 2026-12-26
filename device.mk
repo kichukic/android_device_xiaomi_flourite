@@ -348,6 +348,10 @@ PRODUCT_SOURCE_ROOT_DIRS += \
 # flourite uses the stock Weaver service from ODM.
 PRODUCT_SOURCE_ROOT_DIRS += -vendor/nxp/opensource/keymaster/weaver
 
+# Vendor files for other Qualcomm platforms. flourite extracts its own, and
+# these depend on HALs that are not in this tree.
+PRODUCT_SOURCE_ROOT_DIRS += -vendor/qcom/common/vendor
+
 PRODUCT_PACKAGES += \
     vendor.lineage.health-service.default
 
