@@ -345,6 +345,9 @@ PRODUCT_SOURCE_ROOT_DIRS += \
     -hardware/xiaomi/packages/RemoteButtons \
     -hardware/xiaomi/packages/RemoteVoice
 
+# Unused here, and it needs LineageOS's EuiccPolicy.
+PRODUCT_SOURCE_ROOT_DIRS += -hardware/xiaomi/packages/Euicc
+
 # flourite uses the stock Weaver service from ODM.
 PRODUCT_SOURCE_ROOT_DIRS += -vendor/nxp/opensource/keymaster/weaver
 

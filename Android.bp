@@ -75,3 +75,12 @@ install_symlink {
     installed_location: "rfs/msm/mpss/readonly/mbnconfig",
     symlink_target: "/vendor/firmware_mnt",
 }
+
+// CneApp loads this library from its own directory.
+install_symlink {
+    name: "CneApp.libvndfwk_detect_jni.qti_vendor_symlink",
+    vendor: true,
+    installed_location: "app/CneApp/lib/arm64/libvndfwk_detect_jni.qti_vendor.so",
+    symlink_target: "/vendor/lib64/libvndfwk_detect_jni.qti_vendor.so",
+    required: ["libvndfwk_detect_jni.qti_vendor"],
+}
