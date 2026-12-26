@@ -345,6 +345,9 @@ PRODUCT_SOURCE_ROOT_DIRS += \
     -hardware/xiaomi/packages/RemoteButtons \
     -hardware/xiaomi/packages/RemoteVoice
 
+# flourite uses the stock Weaver service from ODM.
+PRODUCT_SOURCE_ROOT_DIRS += -vendor/nxp/opensource/keymaster/weaver
+
 PRODUCT_PACKAGES += \
     vendor.lineage.health-service.default
 
