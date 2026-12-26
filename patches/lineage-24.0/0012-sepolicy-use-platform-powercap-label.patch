@@ -1,0 +1,42 @@
+From: hijack <hijack@kichukic.local>
+Subject: [PATCH] sepolicy: Use the platform label for powercap
+
+Android 17 labels /class/powercap and /devices/virtual/powercap sysfs_powercap
+from vendor API 202604 on. A second label for the same paths is a conflict.
+
+diff --git a/generic/vendor/common/file.te b/generic/vendor/common/file.te
+index 32229c4..53b3dc0 100644
+--- a/generic/vendor/common/file.te
++++ b/generic/vendor/common/file.te
+@@ -263,6 +263,5 @@ type vendor_sysfs_cpsk_power, sysfs_type, fs_type;
+ 
+ type vendor_sysfs_sd, fs_type, sysfs_type;
+ 
+-type vendor_sysfs_powercap, fs_type, sysfs_type;
+ 
+ type mnt_vendor_vm_file, file_type;
+diff --git a/generic/vendor/common/genfs_contexts b/generic/vendor/common/genfs_contexts
+index a16dd1c..a939b1b 100644
+--- a/generic/vendor/common/genfs_contexts
++++ b/generic/vendor/common/genfs_contexts
+@@ -190,8 +190,6 @@ genfscon sysfs /devices/soc0/subset_cores u:object_r:vendor_sys_nonsp_comp:s0
+ genfscon sysfs /devices/soc0/gpu u:object_r:vendor_sys_sp_comp:s0
+ genfscon sysfs /devices/soc0/npu u:object_r:vendor_sys_sp_comp:s0
+ 
+-genfscon sysfs /devices/virtual/powercap u:object_r:vendor_sysfs_powercap:s0
+-genfscon sysfs /class/powercap           u:object_r:vendor_sysfs_powercap:s0
+ 
+ # UFS
+ genfscon sysfs /devices/platform/soc/1d84000.ufshc/host0/target0:0:0/0:0:0:0/block/sda/queue/discard_max_bytes u:object_r:vendor_sysfs_mmc_host:s0
+diff --git a/generic/vendor/common/hal_power_stats_default.te b/generic/vendor/common/hal_power_stats_default.te
+index 36b5fda..bc30008 100644
+--- a/generic/vendor/common/hal_power_stats_default.te
++++ b/generic/vendor/common/hal_power_stats_default.te
+@@ -2,5 +2,5 @@
+ # SPDX-License-Identifier: BSD-3-Clause-Clear
+ 
+ # This is required for powercap sysfs access
+-allow hal_power_stats_default vendor_sysfs_powercap:dir r_dir_perms;
+-allow hal_power_stats_default vendor_sysfs_powercap:file r_file_perms;
++allow hal_power_stats_default sysfs_powercap:dir r_dir_perms;
++allow hal_power_stats_default sysfs_powercap:file r_file_perms;
