@@ -494,6 +494,11 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.sensor.stepcounter.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepcounter.xml \
     frameworks/native/data/etc/android.hardware.sensor.stepdetector.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepdetector.xml
 
+# Stock HALs that use these HIDL interfaces link the copies built from source.
+PRODUCT_PACKAGES += \
+    vendor.nxp.hardware.nfc@2.0.vendor \
+    vendor.qti.hardware.fm@1.0.vendor
+
 # Telephony
 PRODUCT_PACKAGES += \
     qcrilNrDb_vendor \
