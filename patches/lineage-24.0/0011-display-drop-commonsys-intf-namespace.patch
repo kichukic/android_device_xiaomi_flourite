@@ -1,0 +1,14 @@
+From: hijack <hijack@kichukic.local>
+Subject: [PATCH] display: Drop the commonsys-intf/display import
+
+PenguinOS keeps commonsys-intf/display in the root namespace, which every
+namespace can already see.
+
+--- a/Android.bp
++++ b/Android.bp
+@@ -1,5 +1,2 @@
+ soong_namespace {
+-    imports: [
+-        "vendor/qcom/opensource/commonsys-intf/display"
+-    ],
+ }

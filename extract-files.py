@@ -33,9 +33,6 @@ namespace_imports = [
     'hardware/qcom-caf/sm8650',
     'hardware/qcom/wlan/qcwcn/wpa_supplicant_8_lib',
     'hardware/xiaomi',
-    'vendor/qcom/opensource/commonsys/display',
-    'vendor/qcom/opensource/commonsys-intf/display',
-    'vendor/qcom/opensource/dataservices',
     'vendor/qcom/opensource/display',
 ]
 

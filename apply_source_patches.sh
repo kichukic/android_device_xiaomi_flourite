@@ -31,6 +31,7 @@ patches=(
     'vendor/qcom/opensource/vibrator:0008-vibrator-support-ics-haptics.patch'
     'hardware/qcom-caf/sm8650/audio/primary-hal:0009-audio-support-xiaomi-prebuilt-stack.patch'
     'vendor/aospa:0010-aospa-add-flourite-beans.patch'
+    'vendor/qcom/opensource/display:0011-display-drop-commonsys-intf-namespace.patch'
 )
 pending=()
 

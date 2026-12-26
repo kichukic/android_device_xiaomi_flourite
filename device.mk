@@ -340,6 +340,11 @@ PRODUCT_COPY_FILES += \
 # second copy in hardware/lineage/interfaces out of the build.
 PRODUCT_SOURCE_ROOT_DIRS += -hardware/lineage/interfaces/health
 
+# Android TV remotes, which need device/lineage/atv.
+PRODUCT_SOURCE_ROOT_DIRS += \
+    -hardware/xiaomi/packages/RemoteButtons \
+    -hardware/xiaomi/packages/RemoteVoice
+
 PRODUCT_PACKAGES += \
     vendor.lineage.health-service.default
 
@@ -454,9 +459,6 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/qcom/wlan/qcwcn/wpa_supplicant_8_lib \
     hardware/xiaomi \
     vendor/qcom/opensource/audio-hal/st-hal-ar-legacy \
-    vendor/qcom/opensource/commonsys-intf/display \
-    vendor/qcom/opensource/commonsys/display \
-    vendor/qcom/opensource/dataservices \
     vendor/qcom/opensource/usb/etc
 
 # Sensors

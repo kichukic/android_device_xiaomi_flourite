@@ -37,3 +37,4 @@ Fix the reported error and run the helper again before building.
   hooks are no-ops; this does not enable telemetry, change audio routing or
   replace the product's selected prebuilt HAL.
 - 0010 registers flourite with PenguinOS's lunch-time repository helper.
+- 0011 drops an import of commonsys-intf/display, which is not a namespace in PenguinOS.
