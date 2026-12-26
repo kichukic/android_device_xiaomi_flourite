@@ -48,6 +48,10 @@ include $(QCOM_COMMON_PATH)/system/gps/qti-gps.mk
 include $(QCOM_COMMON_PATH)/system/perf/qti-perf.mk
 include $(QCOM_COMMON_PATH)/system/telephony/qti-telephony.mk
 
+# The QSSI audio defaults turn deep buffer off; flourite's product.prop turns
+# it on, and a property can only be set once.
+PRODUCT_PRODUCT_PROPERTIES := $(filter-out media.stagefright.audio.deep=%,$(PRODUCT_PRODUCT_PROPERTIES))
+
 # The kernel, dtbo and modules are built by kernel/xiaomi/flourite-build.
 TARGET_USES_KERNEL_PLATFORM := false
 

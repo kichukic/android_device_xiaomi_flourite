@@ -1,36 +1,18 @@
-# Dolby
-attribute hal_dms;
-attribute hal_dms_client;
-attribute hal_dms_server;
+# HAL attributes the sm8650 vendor policy uses. LineageOS declares them in
+# device/qcom/sepolicy; the PenguinOS copy of that repository does not.
 
-# Camera
-attribute hal_camera_mivi;
-attribute hal_camera_mivi_client;
-attribute hal_camera_mivi_server;
+attribute vendor_hal_bluetooth_fmd;
+attribute vendor_hal_bluetooth_fmd_client;
+attribute vendor_hal_bluetooth_fmd_server;
 
-attribute hal_quickcamera;
-attribute hal_quickcamera_client;
-attribute hal_quickcamera_server;
+attribute vendor_hal_datamanager;
+attribute vendor_hal_datamanager_client;
+attribute vendor_hal_datamanager_server;
 
-attribute hal_camera_aon;
-attribute hal_camera_aon_client;
-attribute hal_camera_aon_server;
+attribute vendor_hal_featuremanager;
+attribute vendor_hal_featuremanager_client;
+attribute vendor_hal_featuremanager_server;
 
-attribute hal_aidlbgservice;
-attribute hal_aidlbgservice_client;
-attribute hal_aidlbgservice_server;
-
-# Touchfeature
-attribute hal_touchfeature_xiaomi;
-attribute hal_touchfeature_xiaomi_client;
-attribute hal_touchfeature_xiaomi_server;
-
-# Displatfeature
-attribute vendor_hal_displayfeature_xiaomi;
-attribute vendor_hal_displayfeature_xiaomi_client;
-attribute vendor_hal_displayfeature_xiaomi_server;
-
-# Mlipay
-attribute hal_mlipay;
-attribute hal_mlipay_client;
-attribute hal_mlipay_server;
+attribute vendor_hal_qrsloader;
+attribute vendor_hal_qrsloader_client;
+attribute vendor_hal_qrsloader_server;
