@@ -208,8 +208,17 @@ VENDOR_SECURITY_PATCH := 2026-08-01
 TARGET_EXCLUDE_QCOM_SEPOLICY := true
 include device/lineage/sepolicy/libperfmgr/sepolicy.mk
 include device/qcom/sepolicy_vndr/sm8650/SEPolicy.mk
-include device/qcom/common/sepolicy/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
+# System side of device/qcom/common/sepolicy/SEPolicy.mk. Its vendor side
+# declares the same types and contexts as sm8650.
+SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += device/qcom/common/sepolicy/common/public
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += \
+    device/qcom/common/sepolicy/common/private \
+    device/qcom/common/sepolicy/generic/private \
+    device/qcom/common/sepolicy/aospa/private
+ifneq ($(TARGET_DISABLES_GMS),true)
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += device/qcom/common/sepolicy/pixel/private
+endif
 SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/parts/public
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += \
     $(DEVICE_PATH)/sepolicy/parts/private \
