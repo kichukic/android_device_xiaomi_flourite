@@ -31,7 +31,7 @@ namespace_imports = [
     'device/xiaomi/flourite',
     'hardware/qcom-caf/common/libqti-perfd-client',
     'hardware/qcom-caf/sm8650',
-    'hardware/qcom-caf/wlan',
+    'hardware/qcom/wlan/qcwcn/wpa_supplicant_8_lib',
     'hardware/xiaomi',
     'vendor/qcom/opensource/commonsys/display',
     'vendor/qcom/opensource/commonsys-intf/display',
@@ -106,30 +106,8 @@ blob_fixups: blob_fixups_user_type = {
             'lib_android_keymaster_keymint_utils.so',
             'lib_android_keymaster_keymint_utils_V3.so',
         ),
-    'system_ext/etc/init/qspa_system.rc': blob_fixup()
-        .regex_replace(r'\$\{ro\.boot\.vendor\.qspa:-default\}', 'default'),
     'system_ext/etc/vintf/manifest/vendor.qti.qesdsys.service.xml': blob_fixup()
         .regex_replace(r'(?s)^.*?(?=<manifest)', ''),
-    'system_ext/bin/wfdservice64': blob_fixup()
-        .add_needed('libwfdservice_shim.so'),
-    'system_ext/lib64/libwfdmmsrc_system.so': blob_fixup()
-        .add_needed('libaudiobase.so')
-        .add_needed('libgui_shim.so'),
-    'system_ext/lib64/libwfdnative.so': blob_fixup()
-        .add_needed('libbinder_shim.so')
-        .add_needed('libinput_shim.so')
-        .remove_needed('android.hidl.base@1.0.so'),
-    'system_ext/lib64/libwfdservice.so': blob_fixup()
-        .add_needed('libaudiobase.so')
-        .replace_needed(
-            'android.media.audio.common.types-V4-cpp.so',
-            'android.media.audio.common.types-V5-cpp.so'
-        ),
-    'system_ext/lib64/vendor.qti.hardware.qccsyshal@1.2-halimpl.so': blob_fixup()
-        .replace_needed(
-            'libprotobuf-cpp-full.so',
-            'libprotobuf-cpp-full-21.7.so'
-    ),
     'vendor/bin/slim_daemon': blob_fixup()
         .replace_needed(
             'libsensorndkbridge.so',
@@ -262,7 +240,6 @@ blob_fixups: blob_fixups_user_type = {
     'vendor/etc/seccomp_policy/c2audio.vendor.ext-arm64.policy': blob_fixup()
         .add_line_if_missing('setsockopt: 1'),
     (
-        'system_ext/etc/seccomp_policy/tcmd.policy',
         'vendor/etc/seccomp_policy/atfwd@2.0.policy',
         'vendor/etc/seccomp_policy/qesdksec.policy',
     ): blob_fixup()

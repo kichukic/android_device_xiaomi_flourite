@@ -73,11 +73,13 @@ TARGET_USES_VULKAN := true
 # HIDL / VINTF
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
     $(DEVICE_PATH)/configs/hidl/vendor_framework_compatibility_matrix.xml \
-    hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml \
     hardware/xiaomi/vintf/xiaomi_framework_compatibility_matrix.xml
 
 DEVICE_FRAMEWORK_MANIFEST_FILE += \
     $(DEVICE_PATH)/configs/hidl/framework_manifest.xml
+
+DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += \
+    hardware/qcom-caf/common/vendor_framework_compatibility_matrix.xml
 
 DEVICE_MATRIX_FILE := hardware/qcom-caf/common/compatibility_matrix.xml
 
@@ -108,7 +110,6 @@ TARGET_KERNEL_VERSION := 6.1
 
 # Share the kernel source with Soong's Qualcomm UAPI header generator.
 TARGET_KERNEL_SOURCE := kernel/xiaomi/sm7635
-TARGET_KERNEL_CLANG_VERSION := r584948b
 TARGET_KERNEL_CONFIG := \
     gki_defconfig \
     vendor/pineapple_GKI.config \
@@ -135,7 +136,17 @@ BOARD_BOOTCONFIG := \
 BOARD_USES_METADATA_PARTITION := true
 
 # Partitions (from OS3.0.304.0.WPRMIXM)
--include vendor/rr/config/BoardConfigReservedSize.mk
+BOARD_PRODUCTIMAGE_EXTFS_INODE_COUNT := -1
+BOARD_SYSTEMIMAGE_EXTFS_INODE_COUNT := -1
+BOARD_SYSTEM_EXTIMAGE_EXTFS_INODE_COUNT := -1
+BOARD_SYSTEMIMAGE_PARTITION_RESERVED_SIZE := 94371840
+BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE := 94371840
+ifeq ($(TARGET_DISABLES_GMS),true)
+# Leave room for sideloading Google apps on top of the vanilla build.
+BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1188036608
+else
+BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 94371840
+endif
 
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
 BOARD_DTBOIMG_PARTITION_SIZE := 20971520
@@ -174,6 +185,7 @@ TARGET_VENDOR_PROP += $(DEVICE_PATH)/props/vendor.prop
 
 # Qualcomm
 BOARD_USES_QCOM_HARDWARE := true
+include hardware/qcom-caf/common/BoardConfigQcom.mk
 
 # Recovery
 $(call soong_config_set, ufsbsg, ufsframework, bsg)
@@ -192,8 +204,11 @@ BOOT_SECURITY_PATCH := 2026-08-01
 VENDOR_SECURITY_PATCH := 2026-08-01
 
 # SELinux
+# sm8650 carries the volcano rules, which the default sepolicy_vndr lacks.
+TARGET_EXCLUDE_QCOM_SEPOLICY := true
 include device/lineage/sepolicy/libperfmgr/sepolicy.mk
-include device/qcom/sepolicy_vndr/SEPolicy.mk
+include device/qcom/sepolicy_vndr/sm8650/SEPolicy.mk
+include device/qcom/common/sepolicy/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/parts/public
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += \

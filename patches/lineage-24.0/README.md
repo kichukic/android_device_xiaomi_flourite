@@ -27,7 +27,6 @@ Errors are printed prominently: envsetup may continue loading other devices'
 hooks, so a returned shell prompt does not mean patch application succeeded.
 Fix the reported error and run the helper again before building.
 
-- 0002 supplies the WFD shim's AudioSystem dependency.
 - 0004 separates the source KeyMint transport from the stock Weaver transport.
 - 0005 limits Treble compatibility tests to older platform versions.
 - 0006 allows the device to select StrongBox declarations by hardware variant.
@@ -38,3 +37,4 @@ Fix the reported error and run the helper again before building.
   so the helper can check and apply their dependent changes together. The xlog
   hooks are no-ops; this does not enable telemetry, change audio routing or
   replace the product's selected prebuilt HAL.
+- 0010 registers flourite with PenguinOS's lunch-time repository helper.

@@ -25,8 +25,34 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 # pKVM
 $(call inherit-product, packages/modules/Virtualization/apex/product_packages.mk)
 
+# Platform
+TARGET_BOARD_PLATFORM := volcano
+TARGET_KERNEL_VERSION := 6.1
+
 # Qualcomm
-$(call inherit-product, hardware/qcom-caf/common/common.mk)
+#
+# flourite ships its own vendor side, so only the components whose vendor half
+# is empty or generic are selected here. The system halves of the others come
+# from device/qcom/common directly.
+QCOM_COMMON_PATH := device/qcom/common
+TARGET_COMMON_QTI_COMPONENTS := \
+    av \
+    overlay \
+    wfd
+
+include $(QCOM_COMMON_PATH)/system/alarm/qti-alarm.mk
+include $(QCOM_COMMON_PATH)/system/audio/qti-audio.mk
+include $(QCOM_COMMON_PATH)/system/bt/qti-bt.mk
+include $(QCOM_COMMON_PATH)/system/display/qti-display.mk
+include $(QCOM_COMMON_PATH)/system/gps/qti-gps.mk
+include $(QCOM_COMMON_PATH)/system/perf/qti-perf.mk
+include $(QCOM_COMMON_PATH)/system/telephony/qti-telephony.mk
+
+# The kernel, dtbo and modules are built by kernel/xiaomi/flourite-build.
+TARGET_USES_KERNEL_PLATFORM := false
+
+# Power is provided by the libperfmgr service below.
+TARGET_PROVIDES_POWERHAL := true
 
 # Kernel repositories are built through the explicit device kernel rule.
 PRODUCT_SOURCE_ROOT_DIRS += -kernel/xiaomi
@@ -111,9 +137,6 @@ PRODUCT_PACKAGES += \
     libqcomvoiceprocessing \
     libsndcardparser \
     libvolumelistener
-
-# Dolby Atmos
-PRODUCT_PACKAGES += \
 
 AUDIO_HAL_DIR := hardware/qcom-caf/sm8650/audio/primary-hal
 
@@ -367,8 +390,6 @@ PRODUCT_PACKAGES += \
     ApertureOverlayFlourite \
     CarrierConfigOverlayFlourite \
     FrameworkOverlayFlourite \
-    LineageSDKOverlayFlourite \
-    LineageSettingsOverlayFlourite \
     NfcOverlayFlourite \
     SecureElementOverlayFlourite \
     SettingsOverlayFlourite \
@@ -417,13 +438,21 @@ PRODUCT_PACKAGES += FlouriteParts
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
+    device/qcom/common/vendor/usb \
     hardware/google/interfaces \
     hardware/google/pixel \
     hardware/google/pixel/power-libperfmgr \
     hardware/lineage/interfaces/power-libperfmgr \
     hardware/nxp/keymint/generic \
     hardware/qcom-caf/common/libqti-perfd-client \
+    hardware/qcom-caf/sm8650 \
+    hardware/qcom-caf/sm8650/data-ipa-cfg-mgr \
+    hardware/qcom/wlan/qcwcn/wpa_supplicant_8_lib \
     hardware/xiaomi \
+    vendor/qcom/opensource/audio-hal/st-hal-ar-legacy \
+    vendor/qcom/opensource/commonsys-intf/display \
+    vendor/qcom/opensource/commonsys/display \
+    vendor/qcom/opensource/dataservices \
     vendor/qcom/opensource/usb/etc
 
 # Sensors
@@ -452,23 +481,6 @@ PRODUCT_COPY_FILES += \
 
 # Telephony
 PRODUCT_PACKAGES += \
-    extphonelib \
-    extphonelib-product \
-    extphonelib.xml \
-    extphonelib_product.xml \
-    ims-ext-common \
-    ims_ext_common.xml \
-    qti-telephony-hidl-wrapper \
-    qti-telephony-hidl-wrapper-prd \
-    qti_telephony_hidl_wrapper.xml \
-    qti_telephony_hidl_wrapper_prd.xml \
-    qti-telephony-utils \
-    qti-telephony-utils-prd \
-    qti_telephony_utils.xml \
-    qti_telephony_utils_prd.xml \
-    telephony-ext
-
-PRODUCT_PACKAGES += \
     qcrilNrDb_vendor \
     rfs_msm_mpss_readonly_mbnconfig_symlink
 
@@ -476,7 +488,6 @@ PRODUCT_PACKAGES += \
     xiaomi-telephony-stub
 
 PRODUCT_BOOT_JARS += \
-    telephony-ext \
     xiaomi-telephony-stub
 
 PRODUCT_COPY_FILES += \

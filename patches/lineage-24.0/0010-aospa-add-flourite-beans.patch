@@ -1,0 +1,14 @@
+From: hijack <hijack@kichukic.local>
+Subject: [PATCH] products: Add flourite
+
+lunch runs barista, which refuses any device without a beans.xml. flourite's
+repositories come from a local manifest, so there is nothing more to list.
+
+diff --git a/products/flourite/beans.xml b/products/flourite/beans.xml
+new file mode 100644
+--- /dev/null
++++ b/products/flourite/beans.xml
+@@ -0,0 +1,3 @@
++<?xml version="1.0" encoding="utf-8"?>
++<manifest>
++</manifest>

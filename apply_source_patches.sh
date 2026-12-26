@@ -25,13 +25,13 @@ fail() {
 
 # Explicit destinations: never infer the target from the current directory.
 patches=(
-    'hardware/lineage/compat:0002-compat-link-wfd-shim-against-libaudiobase.patch'
     'hardware/nxp/keymint:0004-keymint-isolate-source-transport-soname.patch'
     'system/sepolicy:0005-sepolicy-test-only-older-platform-versions.patch'
     'hardware/nxp/keymint:0006-keymint-support-sku-manifests.patch'
     'frameworks/av:0007-codec2-reject-invalid-hidl-configurables.patch'
     'vendor/qcom/opensource/vibrator:0008-vibrator-support-ics-haptics.patch'
     'hardware/qcom-caf/sm8650/audio/primary-hal:0009-audio-support-xiaomi-prebuilt-stack.patch'
+    'vendor/aospa:0010-aospa-add-flourite-beans.patch'
 )
 pending=()
 

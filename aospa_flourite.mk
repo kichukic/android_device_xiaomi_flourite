@@ -1,20 +1,27 @@
 #
-# Copyright (C) 2024 The LineageOS Project
-#
+# SPDX-FileCopyrightText: 2026 The PenguinOS Project
 # SPDX-License-Identifier: Apache-2.0
 #
+
+ifeq (aospa_flourite,$(TARGET_PRODUCT))
 
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
-# Inherit some common Lineage stuff.
-$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
-
 # Inherit from flourite device
 $(call inherit-product, device/xiaomi/flourite/device.mk)
 
-PRODUCT_NAME := lineage_flourite
+# Boot animation resolution
+TARGET_BOOT_ANIMATION_RES := 1080
+
+TARGET_HAS_UDFPS := true
+TARGET_USES_BLUR := true
+
+# Inherit from the AOSPA configuration
+$(call inherit-product, vendor/aospa/target/product/aospa-target.mk)
+
+PRODUCT_NAME := aospa_flourite
 PRODUCT_DEVICE := flourite
 PRODUCT_MANUFACTURER := Xiaomi
 PRODUCT_BRAND := Redmi
@@ -32,3 +39,5 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     SystemName=$(PRODUCT_SYSTEM_NAME)
 
 PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
+
+endif
