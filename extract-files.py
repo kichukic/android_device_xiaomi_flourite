@@ -5,7 +5,9 @@
 #
 
 import argparse
+import re
 import sys
+from pathlib import Path
 
 from extract_utils.fixups_blob import (
     blob_fixup,
@@ -39,8 +41,12 @@ namespace_imports = [
 def lib_fixup_odm_suffix(lib: str, partition: str, *args, **kwargs):
     return f'{lib}_{partition}' if partition == 'odm' else None
 
-def lib_fixup_vendor_suffix(lib: str, partition: str, *args, **kwargs):
-    return f'{lib}_{partition}' if partition == 'vendor' else None
+def vendor_copies():
+    # PenguinOS has system_ext modules with the names of these vendor libraries,
+    # so proprietary-files.txt gives the vendor ones a suffix. Users follow it.
+    files = Path(__file__).with_name('proprietary-files.txt').read_text()
+    return tuple(re.findall(
+        r'(?m)^-?vendor/lib64/(?:[^/;|\n]+/)*([^/;|\n]+)\.so;[^|\n]*MODULE_SUFFIX=_vendor', files))
 
 def lib_fixup_vendor_copy(lib: str, partition: str, *args, **kwargs):
     # The stock copy lives in vendor and is also used from ODM.
@@ -57,25 +63,7 @@ lib_fixups: lib_fixups_user_type = {
         'libjc_keymint_transport.nxp',
         'sqlite3',
     ): lib_fixup_odm_suffix,
-    (
-        'com.qualcomm.qti.dpm.api@1.0',
-        'vendor.qti.diaghal@1.0',
-        'vendor.qti.hardware.dpmaidlservice-V1-ndk',
-        'vendor.qti.hardware.dpmservice@1.0',
-        'vendor.qti.hardware.qccsyshal@1.0',
-        'vendor.qti.hardware.qccsyshal@1.1',
-        'vendor.qti.hardware.qccsyshal@1.2',
-        'vendor.qti.hardware.wifidisplaysession@1.0',
-        'vendor.qti.ImsRtpService-V1-ndk',
-        'vendor.qti.imsrtpservice@3.0',
-        'vendor.qti.imsrtpservice@3.1',
-        'vendor.qti.qccvndhal_aidl-V1-ndk',
-    ): lib_fixup_vendor_suffix,
-    # PenguinOS builds system_ext variants of these from source.
-    (
-        'vendor.nxp.hardware.nfc@2.0',
-        'vendor.qti.hardware.fm@1.0',
-    ): lib_fixup_vendor_copy,
+    vendor_copies(): lib_fixup_vendor_copy,
 }
 
 blob_fixups: blob_fixups_user_type = {
