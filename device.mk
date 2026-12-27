@@ -375,6 +375,11 @@ $(call soong_config_set,lineage_health,fast_charge_value_super_fast_charge,2)
 PRODUCT_COPY_FILES += \
     $(AUDIO_HAL_DIR)/configs/common/codec2/media_codecs_c2_audio.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_c2_audio.xml
 
+# Media service: only the 64-bit binary is built, and init picks the 32-bit
+# one unless this is set.
+PRODUCT_VENDOR_PROPERTIES += \
+    ro.mediaserver.64b.enable=true
+
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/media/media_codecs_volcano_v0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_volcano_v0.xml \
     $(LOCAL_PATH)/configs/media/media_codecs_volcano_v1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_volcano_v1.xml \
