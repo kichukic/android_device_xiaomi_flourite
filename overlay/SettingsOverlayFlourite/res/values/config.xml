@@ -31,4 +31,7 @@
 
     <!-- The radius of the enrollment progress bar, in dp -->
     <integer name="config_udfpsEnrollProgressBar">90</integer>
+
+    <!-- Maintainer shown in About phone -->
+    <string name="penguin_maintainer" translatable="false">hijack</string>
 </resources>
