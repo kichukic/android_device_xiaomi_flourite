@@ -113,7 +113,7 @@ PRODUCT_PACKAGES += \
     libvolumelistener
 
 # Dolby Atmos
-PRODUCT_PACKAGES += \
+PRODUCT_PACKAGES += FlouriteDolby
 
 AUDIO_HAL_DIR := hardware/qcom-caf/sm8650/audio/primary-hal
 
