@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+android_app {
+    name: "FlouriteDolby",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    certificate: "platform",
+    sdk_version: "current",
+    system_ext_specific: true,
+}

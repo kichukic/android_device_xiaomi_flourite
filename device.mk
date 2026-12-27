@@ -463,6 +463,9 @@ PRODUCT_PACKAGES += \
 # Xiaomi Parts
 PRODUCT_PACKAGES += FlouriteParts
 
+# Dolby settings
+PRODUCT_PACKAGES += FlouriteDolby
+
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
