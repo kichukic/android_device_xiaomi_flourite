@@ -1,0 +1,6 @@
+id=flourite_incall_beep
+name=Call beep fix (flourite)
+version=v2-test
+versionCode=2
+author=hijack
+description=Stops notifications from breaking up WhatsApp calls. Swaps the in-call beep for a stereo copy.
