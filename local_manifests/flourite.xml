@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<manifest>
+  <remote name="fl0" fetch="https://github.com" />
+  <remove-project name="AOSPA/android_vendor_qcom-opensource_vibrator" />
+  <project path="vendor/bcr" name="Chaitanyakm/vendor_bcr" remote="fl0" revision="a4ae61b4d59546218b738604e0766544a740be95" upstream="main" />
+  <project path="device/qcom/sepolicy_vndr/sm8650" name="LineageOS/android_device_qcom_sepolicy_vndr" remote="fl0" revision="d2c4e54d56fe2d78de8c023ef70ba78da1ec7899" upstream="refs/heads/lineage-24.0-caf-sm8650" />
+  <project path="hardware/google/pixel" name="LineageOS/android_hardware_google_pixel" remote="fl0" revision="8bd3c71cf2be40cfbe8f5a4b9bf5574ee9fbc624" upstream="refs/heads/lineage-24.0" />
+  <project path="hardware/lineage/interfaces" name="LineageOS/android_hardware_lineage_interfaces" remote="fl0" revision="17defbdde35213d2fe2cb64815b128b0b690b10f" upstream="refs/heads/lineage-24.0" />
+  <project path="hardware/qcom-caf/sm8650/audio/primary-hal" name="LineageOS/android_hardware_qcom_audio-ar" remote="fl0" revision="d09e82ffa6318aeab074e3a1b0a58d1a9ab115bb" upstream="refs/heads/lineage-24.0-caf-sm8650" />
+  <project path="hardware/qcom-caf/sm8650/display" name="LineageOS/android_hardware_qcom_display" remote="fl0" revision="f6f7c323daa307675ff086048d2e5dcb4198c237" upstream="refs/heads/lineage-24.0-caf-sm8650" />
+  <project path="hardware/xiaomi" name="LineageOS/android_hardware_xiaomi" remote="fl0" revision="defced87ce33a314b035b9a9c9dc34c089955d7a" upstream="lineage-24.0" />
+  <project path="hardware/qcom-caf/sm8650/audio/agm" name="LineageOS/android_vendor_qcom_opensource_agm" remote="fl0" revision="01d9d5238f98bcb764a77396218863ee02cf3eed" upstream="refs/heads/lineage-24.0-caf-sm8650" />
+  <project path="hardware/qcom-caf/sm8650/audio/pal" name="LineageOS/android_vendor_qcom_opensource_arpal-lx" remote="fl0" revision="f0d9dc17d101bc2fe6d3ac1f4d1b69e0e14faf75" upstream="refs/heads/lineage-24.0-caf-sm8650" />
+  <project path="vendor/qcom/opensource/audio-hal/st-hal-ar-legacy" name="LineageOS/android_vendor_qcom_opensource_audio-hal_st-hal-ar" remote="fl0" revision="219a0a322c2dd330531a13ed55c507e9bc442fef" upstream="refs/heads/lineage-24.0-legacy" />
+  <project path="hardware/qcom-caf/sm8650/audio/graphservices" name="LineageOS/android_vendor_qcom_opensource_audioreach-graphservices" remote="fl0" revision="49a735ba16fe132dbb2075590ff51603eafb68f7" upstream="refs/heads/lineage-24.0-caf-sm8650" />
+  <project path="hardware/qcom-caf/sm8650/data-ipa-cfg-mgr" name="LineageOS/android_vendor_qcom_opensource_data-ipa-cfg-mgr" remote="fl0" revision="0b5c34253eb7786e84ba5f99b7c53c0f0331b839" upstream="refs/heads/lineage-24.0-caf-sm8650" />
+  <project path="hardware/qcom-caf/sm8650/dataipa" name="LineageOS/android_vendor_qcom_opensource_dataipa" remote="fl0" revision="5c103a0f8f3d253498096e0f956e83567b8684aa" upstream="refs/heads/lineage-24.0-caf-sm8650" />
+  <project path="vendor/qcom/opensource/display" name="LineageOS/android_vendor_qcom_opensource_display" remote="fl0" revision="74a5c56b6229dbe518b43cf781e4c52e1a5ecb71" upstream="refs/heads/lineage-24.0" />
+  <project path="vendor/qcom/opensource/libqspa" name="LineageOS/android_vendor_qcom_opensource_libqspa" remote="fl0" revision="5349531e2b04b1fb3562cbf7298670210f89d676" upstream="refs/heads/lineage-24.0" />
+  <project path="vendor/qcom/opensource/vibrator" name="LineageOS/android_vendor_qcom_opensource_vibrator" remote="fl0" revision="d07eecb0ca03839ad5ef12a92f8c5dbffd370b8c" upstream="refs/heads/lineage-24.0" />
+  <remote name="fl1" fetch="https://github.com/kichukic" />
+  <project path="kernel/xiaomi/flourite-build" name="android_kernel_xiaomi_flourite-build" remote="fl1" revision="penguin" />
+  <project path="kernel/xiaomi/sm7635" name="android_kernel_xiaomi_sm7635" remote="fl1" revision="cd70312d8fd8694d4fdb2c57f60fbfb9e2b22edc" upstream="flourite-rr-17.0" />
+  <remote name="fl2" fetch="https://github.com/xiaomi-flourite-sm7635" />
+  <project path="kernel/xiaomi/sm7635-devicetrees" name="android_kernel_xiaomi_sm7635-devicetrees" remote="fl2" revision="114324aed5ec9d78052df3d00ca0b60c9f2b95dd" upstream="lineage-24.0" />
+  <project path="kernel/xiaomi/flourite-source-modules" name="android_kernel_xiaomi_sm7635-modules" remote="fl2" revision="0f5c96ed416c327deccb92dff12b4efcd5581376" upstream="flourite-full-source" />
+  <remote name="fl3" fetch="https://github.com/ResurrectedRemixOS" />
+  <project path="device/lineage/sepolicy" name="device_lineage_sepolicy" remote="fl3" revision="be205b9d88fc4f9f83c72b59df804dd4415b1c9c" upstream="refs/heads/rr-17.0" />
+  <project path="hardware/qcom-caf/common" name="kichukic/android_hardware_qcom-caf_common" remote="fl0" revision="penguin">
+    <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sm8650/Android.bp" />
+  </project>
+  <project path="device/xiaomi/flourite" name="kichukic/android_device_xiaomi_flourite" remote="fl0" revision="penguin" />
+  <project path="device/xiaomi/flourite-miuicamera" name="xiaomi-flourite-sm7635/android_device_xiaomi_flourite-miuicamera" remote="fl0" revision="7d5c5fcc0ea98ed594f25e5ec631a51ae0132295" upstream="lineage-24.0" />
+  <project path="vendor/xiaomi/flourite-miuicamera" name="xiaomi-flourite-sm7635/android_vendor_xiaomi_flourite-miuicamera" remote="fl0" revision="c372ede691a5d88bcbad232106b3a315f204d0d7" upstream="lineage-24.0" />
+  <project path="packages/resources/devicesettings-lineage" name="LineageOS/android_packages_resources_devicesettings" remote="fl0" revision="2ce5243cdf6c5d06f73404081631fa316488cc08" upstream="refs/heads/lineage-24.0" />
+</manifest>

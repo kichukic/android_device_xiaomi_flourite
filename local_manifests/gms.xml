@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PenguinOS/android_vendor_gms on Codeberg is not public; this copy has the same layout. -->
+<manifest>
+  <remove-project name="PenguinOS/android_vendor_gms" />
+  <project path="vendor/gms" name="clo-op13r/android_vendor_gms" remote="github" revision="21398ffde2d97483eb6d36b27353178b2120abfc" upstream="celerity" clone-depth="1" />
+</manifest>
