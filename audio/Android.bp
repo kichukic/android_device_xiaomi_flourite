@@ -43,16 +43,17 @@ install_symlink {
     symlink_target: "sku_volcano",
 }
 
+// The stock qssi policy has a MIUI-only device type that AOSP refuses to parse.
 install_symlink {
     name: "flourite_audio_vendor_cn_qssi_symlink",
     vendor: true,
     installed_location: "etc/audio/sku_flourite_cn_qssi",
-    symlink_target: "sku_volcano_qssi",
+    symlink_target: "sku_volcano",
 }
 
 install_symlink {
     name: "flourite_audio_vendor_global_qssi_symlink",
     vendor: true,
     installed_location: "etc/audio/sku_flourite_global_qssi",
-    symlink_target: "sku_volcano_qssi",
+    symlink_target: "sku_volcano",
 }
