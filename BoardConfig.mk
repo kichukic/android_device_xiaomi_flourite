@@ -135,7 +135,7 @@ BOARD_BOOTCONFIG := \
 BOARD_USES_METADATA_PARTITION := true
 
 # Partitions (from OS3.0.304.0.WPRMIXM)
--include vendor/rr/config/BoardConfigReservedSize.mk
+-include vendor/lineage/config/BoardConfigReservedSize.mk
 
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
 BOARD_DTBOIMG_PARTITION_SIZE := 20971520
