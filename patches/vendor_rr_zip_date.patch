@@ -1,0 +1,13 @@
+diff --git a/config/version.mk b/config/version.mk
+index cd58113..ed21b96 100644
+--- a/config/version.mk
++++ b/config/version.mk
+@@ -4,7 +4,7 @@ PRODUCT_VERSION_MINOR = 0
+ ifeq ($(LINEAGE_VERSION_APPEND_TIME_OF_DAY),true)
+     LINEAGE_BUILD_DATE := $(shell date -u +%Y%m%d_%H%M%S)
+ else
+-    LINEAGE_BUILD_DATE := $(shell date -u +%Y%m%d)
++    LINEAGE_BUILD_DATE := $(or $(RR_ZIP_DATE),$(shell date -u +%Y%m%d))
+ endif
+ 
+ # RR's signing keys: vendor/rr-priv/keys, or where an older checkout keeps them, as long as
