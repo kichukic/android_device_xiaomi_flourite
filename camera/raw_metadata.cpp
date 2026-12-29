@@ -34,8 +34,7 @@ bool validStreams(const int32_t* data, size_t count) {
     return true;
 }
 
-// Audited OS3.0.304.0/OS3.0.306.0 libmicamera_hal_core.so only. These two
-// return PCs and their stream-tag semantics are unchanged in 306.
+// Audited OS4.0.1.0 libmicamera_hal_core.so only.
 // Extraction pins the entire .text
 // (including these BL instructions), ELF architecture and original import.
 // These are return PCs, not function entry points or file offsets. The wrapper
@@ -51,8 +50,8 @@ UpdateSite updateSite(void* caller) {
     }();
     if (!base) return UpdateSite::Other;
     const uintptr_t offset = reinterpret_cast<uintptr_t>(caller) - base;
-    if (offset == 0x24847c) return UpdateSite::VendorStreams;
-    if (offset == 0x248448) return UpdateSite::LegacyDngStreams;
+    if (offset == 0x2485a0) return UpdateSite::VendorStreams;
+    if (offset == 0x24856c) return UpdateSite::LegacyDngStreams;
     return UpdateSite::Other;
 }
 }  // namespace

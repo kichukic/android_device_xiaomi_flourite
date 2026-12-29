@@ -71,6 +71,8 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
+    'vendor/etc/camera/cameraopt_perf.json': blob_fixup()
+        .call(fixup_camera_performance),
     # The device init script selects NXP or TMS before starting any NFC HAL.
     (
         'odm/etc/init/nfc-service-nxp.rc',
@@ -79,6 +81,12 @@ blob_fixups: blob_fixups_user_type = {
     ): blob_fixup()
         .regex_replace(r'(?m)^    disabled\r?\n', '')
         .regex_replace(r'(?m)^(service [^\r\n]+)', r'\1\n    disabled'),
+    # Dedicated Night profile for OVX8000; leave S5KHPE tuning unchanged.
+    (
+        'odm/lib64/camera/com.qti.tuned.flourite_sunny_ovx8000_wide_gl_ii.bin',
+        'odm/lib64/camera/com.qti.tuned.flourite_ofilm_ovx8000_wide_gl_i.bin',
+    ): blob_fixup()
+        .call(fixup_camera_night_tuning),
     # Keep CHI sensor clients on the legacy NCS transport.
     (
         'odm/etc/camera/camxoverridesettings.txt',
