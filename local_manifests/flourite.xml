@@ -25,7 +25,7 @@
     <linkfile src="os_pickup_qssi.bp" dest="hardware/qcom-caf/sm8850/Android.bp" />
   </project>
 
-  <project path="device/xiaomi/flourite" name="android_device_xiaomi_flourite" remote="kichukic" revision="flourite-rr-17.0-os4" />
+  <project path="device/xiaomi/flourite" name="android_device_xiaomi_flourite" remote="kichukic" revision="flourite-rr-17.0" />
   <project path="device/xiaomi/flourite-miuicamera" name="android_device_xiaomi_flourite-miuicamera" remote="kichukic" revision="lineage-24.0" />
   <project path="vendor/xiaomi/flourite-miuicamera" name="android_vendor_xiaomi_flourite-miuicamera" remote="kichukic" revision="lineage-24.0" />
 
@@ -34,8 +34,8 @@
   <extend-project path="device/lineage/atv" name="LineageOS/android_device_lineage_atv" revision="9883a8f7fb971e919fb3c1104f068ff155ae4aa0" upstream="lineage-24.0" />
   <project path="vendor/bcr" name="Chaitanyakm/vendor_bcr" remote="gh" revision="main" />
 
-  <project path="kernel/xiaomi/sm7635" name="android_kernel_xiaomi_sm7635" remote="kichukic" revision="flourite-6.1.196-ksu-3.4.2" />
-  <project path="kernel/xiaomi/flourite-source-modules" name="android_kernel_xiaomi_sm7635-modules" remote="kichukic" revision="flourite-6.1.196" />
+  <project path="kernel/xiaomi/sm7635" name="android_kernel_xiaomi_sm7635" remote="kichukic" revision="flourite-rr-17.0" />
+  <project path="kernel/xiaomi/flourite-source-modules" name="android_kernel_xiaomi_sm7635-modules" remote="kichukic" revision="flourite-full-source" />
   <project path="kernel/xiaomi/sm7635-devicetrees" name="android_kernel_xiaomi_sm7635-devicetrees" remote="kichukic" revision="lineage-24.0" />
-  <project path="kernel/xiaomi/flourite-build" name="android_kernel_xiaomi_flourite-build" remote="kichukic" revision="flourite-6.1.196-ksu-3.4.2" />
+  <project path="kernel/xiaomi/flourite-build" name="android_kernel_xiaomi_flourite-build" remote="kichukic" revision="flourite-rr-17.0" />
 </manifest>

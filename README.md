@@ -14,7 +14,7 @@ the 20261230 build.
 
 The proprietary files are not included. Extract them from the global and Chinese
 OS4 firmware with `extract-files.py` from the device tree
-(`flourite-rr-17.0-os4` branch).
+(`flourite-rr-17.0` branch).
 
 The kernel is built from source. The compiler it needs is listed in the README of
 `android_kernel_xiaomi_flourite-build`.
