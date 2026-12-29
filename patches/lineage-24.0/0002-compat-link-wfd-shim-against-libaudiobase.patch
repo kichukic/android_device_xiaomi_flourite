@@ -16,13 +16,13 @@ diff --git a/Android.bp b/Android.bp
 index 1af7c43..1dce802 100644
 --- a/Android.bp
 +++ b/Android.bp
-@@ -577,6 +577,7 @@ cc_library_shared {
+@@ -712,6 +712,7 @@ cc_library_shared {
+     defaults: ["system_android_media_audio_common_types_cpp_shared"],
      shared_libs: [
-         "android.media.audio.common.types-V5-cpp",
          "audioclient-types-aidl-cpp",
 +        "libaudiobase",
          "libaudioclient",
-         "libaudiofoundation",
+         "libaudiofoundation_system",
          "libutils",
 -- 
 2.53.0
