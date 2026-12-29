@@ -118,6 +118,11 @@ blob_fixups: blob_fixups_user_type = {
             'android.media.audio.common.types-V4-cpp.so',
             'android.media.audio.common.types-V5-cpp.so'
         ),
+    'system_ext/lib64/vendor.qti.hardware.qccsyshal@1.2-halimpl.so': blob_fixup()
+        .replace_needed(
+            'libprotobuf-cpp-full.so',
+            'libprotobuf-cpp-full-21.7.so'
+    ),
     'vendor/bin/slim_daemon': blob_fixup()
         .replace_needed(
             'libsensorndkbridge.so',
@@ -184,6 +189,8 @@ blob_fixups: blob_fixups_user_type = {
     # only libcameraopt imports the legacy, unmangled SetTaskProfiles symbol.
     'vendor/lib64/libcameraopt.so': blob_fixup()
         .add_needed('libprocessgroup_shim.so'),
+    # VNDK 34 camera objects reserve 0x100 bytes; current libui needs 0xd30.
+    # Patch only audited allocation instructions, with normalized text hashes.
     (
         'odm/lib64/camera/components/com.jigan.node.videobokeh.so',
         'odm/lib64/camera/plugins/com.xiaomi.plugin.filter.so',
@@ -247,6 +254,11 @@ blob_fixups: blob_fixups_user_type = {
         ),
     'vendor/etc/seccomp_policy/c2audio.vendor.ext-arm64.policy': blob_fixup()
         .add_line_if_missing('setsockopt: 1'),
+    (
+        'system_ext/etc/seccomp_policy/tcmd.policy',
+        'vendor/etc/seccomp_policy/atfwd@2.0.policy',
+    ): blob_fixup()
+        .add_line_if_missing('lseek: 1'),
     'vendor/etc/vintf/manifest/c2_manifest_vendor.xml': blob_fixup()
         .regex_replace('.+DOLBY.+\n', ''),
     (
