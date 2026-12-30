@@ -1,0 +1,138 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hijack <hijack@kichukic.local>
+Date: Wed, 30 Dec 2026 03:44:11 +0000
+Subject: [PATCH] screenrecord: Record at a steady 60 fps
+
+On a 120 Hz screen the recorder got frames unevenly and the phone
+slowed down. Ask for an even 60, and turn blurs off while the screen
+is recorded, as they would be drawn twice.
+---
+ .../systemui/screenrecord/ScreenMediaRecorder.java |   22 ++++++++++++++------
+ .../java/com/android/server/wm/BlurController.java |   12 ++++++++++-
+ .../com/android/server/wm/ContentRecorder.java     |    3 +++
+ .../server/wm/ContentRecordingController.java      |    2 ++
+ 4 files changed, 31 insertions(+), 8 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/screenrecord/ScreenMediaRecorder.java b/packages/SystemUI/src/com/android/systemui/screenrecord/ScreenMediaRecorder.java
+--- a/packages/SystemUI/src/com/android/systemui/screenrecord/ScreenMediaRecorder.java
++++ b/packages/SystemUI/src/com/android/systemui/screenrecord/ScreenMediaRecorder.java
+@@ -32,6 +32,7 @@
+ import android.graphics.drawable.Icon;
+ import android.hardware.display.DisplayManager;
+ import android.hardware.display.VirtualDisplay;
++import android.hardware.display.VirtualDisplayConfig;
+ import android.media.MediaCodec;
+ import android.media.MediaCodecInfo;
+ import android.media.MediaFormat;
+@@ -79,6 +80,7 @@
+ public class ScreenMediaRecorder {
+     private static final int TOTAL_NUM_TRACKS = 1;
+     private static final int VIDEO_FRAME_RATE = 30;
++    private static final int MAX_VIDEO_FRAME_RATE = 60;
+     private static final int VIDEO_FRAME_RATE_TO_RESOLUTION_RATIO = 6;
+     private static final int LOW_VIDEO_FRAME_RATE_TO_RESOLUTION_RATIO = 2;
+     private static final int LOW_VIDEO_FRAME_RATE = 25;
+@@ -249,13 +251,18 @@
+         mMediaRecorder.prepare();
+         // Create surface
+         mInputSurface = mMediaRecorder.getSurface();
+-        mVirtualDisplay = mMediaProjection.createVirtualDisplay(
++        // A display faster than the encoder makes it drop frames unevenly, so ask for an even rate.
++        VirtualDisplayConfig.Builder displayConfig = new VirtualDisplayConfig.Builder(
+                 "Recording Display",
+                 videoParameters.mWidth,
+                 videoParameters.mHeight,
+-                metrics.densityDpi,
+-                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+-                mInputSurface,
++                metrics.densityDpi)
++                .setFlags(DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR)
++                .setSurface(mInputSurface)
++                .setRequestedRefreshRate(videoParameters.mRefreshRate);
++        displayConfig.setDisplayIdToMirror(mDisplayId);
++        mVirtualDisplay = mMediaProjection.createVirtualDisplay(
++                displayConfig,
+                 new VirtualDisplay.Callback() {
+                     @Override
+                     public void onStopped() {
+@@ -533,8 +540,8 @@
+             int height) {
+         int maxRate = vc.getSupportedFrameRatesFor(width,
+                 height).getUpper().intValue() / 2;
+-        // hard cap refresh rate at VIDEO_FRAME_RATE anyway
+-        return Math.min(maxRate, VIDEO_FRAME_RATE);
++        // hard cap refresh rate at MAX_VIDEO_FRAME_RATE anyway
++        return Math.min(maxRate, MAX_VIDEO_FRAME_RATE);
+     }
+ 
+     private static final class MediaProjectionCallback extends MediaProjection.Callback {
+@@ -675,7 +682,8 @@
+     private record VideoParameters(int mWidth, int mHeight, int mRefreshRate) {
+ 
+         int bitrate() {
+-            return mWidth * mHeight * mRefreshRate / VIDEO_FRAME_RATE
++            // Same bitrate above VIDEO_FRAME_RATE, so files don't get bigger
++            return mWidth * mHeight * Math.min(mRefreshRate, VIDEO_FRAME_RATE) / VIDEO_FRAME_RATE
+                     * VIDEO_FRAME_RATE_TO_RESOLUTION_RATIO;
+         }
+     }
+diff --git a/services/core/java/com/android/server/wm/BlurController.java b/services/core/java/com/android/server/wm/BlurController.java
+--- a/services/core/java/com/android/server/wm/BlurController.java
++++ b/services/core/java/com/android/server/wm/BlurController.java
+@@ -47,6 +47,7 @@
+     private boolean mInPowerSaveMode;
+     private boolean mBlurDisabledSetting;
+     private boolean mTunnelModeEnabled = false;
++    private volatile boolean mContentRecorded;
+ 
+     private TunnelModeEnabledListener mTunnelModeListener =
+             new TunnelModeEnabledListener(Runnable::run) {
+@@ -105,6 +106,15 @@
+         mBlurEnabledListeners.unregister(listener);
+     }
+ 
++    /**
++     * A recorded display is composed a second time. With blurs that takes longer than a frame, so
++     * both the screen and the recording would drop frames.
++     */
++    void setContentRecorded(boolean recorded) {
++        mContentRecorded = recorded;
++        updateBlurEnabled();
++    }
++
+     boolean getBlurEnabled() {
+         return mBlurEnabled;
+     }
+@@ -112,7 +122,7 @@
+     private void updateBlurEnabled() {
+         synchronized (mLock) {
+             final boolean newEnabled = CROSS_WINDOW_BLUR_SUPPORTED && !mBlurDisabledSetting
+-                    && !mInPowerSaveMode && !mTunnelModeEnabled;
++                    && !mInPowerSaveMode && !mTunnelModeEnabled && !mContentRecorded;
+             if (mBlurEnabled == newEnabled) {
+                 return;
+             }
+diff --git a/services/core/java/com/android/server/wm/ContentRecorder.java b/services/core/java/com/android/server/wm/ContentRecorder.java
+--- a/services/core/java/com/android/server/wm/ContentRecorder.java
++++ b/services/core/java/com/android/server/wm/ContentRecorder.java
+@@ -306,6 +306,9 @@
+             clearContentRecordingSession();
+             // Do not need to force remove the VirtualDisplay; this is handled by the media
+             // projection service when the display is removed.
++        } else if (isContentRecordingSessionSet()) {
++            // The display was removed while recording was paused.
++            clearContentRecordingSession();
+         }
+     }
+ 
+diff --git a/services/core/java/com/android/server/wm/ContentRecordingController.java b/services/core/java/com/android/server/wm/ContentRecordingController.java
+--- a/services/core/java/com/android/server/wm/ContentRecordingController.java
++++ b/services/core/java/com/android/server/wm/ContentRecordingController.java
+@@ -134,5 +134,7 @@
+         // Update the cached states.
+         mDisplayContent = incomingDisplayContent;
+         mSession = incomingSession;
++        final boolean recorded = mSession != null && !mSession.isWaitingForConsent();
++        wmService.mH.post(() -> wmService.mBlurController.setContentRecorded(recorded));
+     }
+ }
