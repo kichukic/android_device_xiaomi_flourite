@@ -5,6 +5,7 @@
 #
 
 import argparse
+import re
 import sys
 
 from extract_utils.fixups_blob import (
@@ -38,6 +39,20 @@ namespace_imports = [
     'vendor/qcom/opensource/dataservices',
     'vendor/qcom/opensource/display',
 ]
+
+def fixup_thermal_rc(ctx, file, file_path, *args, **kwargs):
+    with open(file_path) as f:
+        rc = f.read()
+    rc, count = re.subn(
+        r'(?m)^(service \S+ /vendor/bin/hw/android\.hardware\.thermal-service\.qti)$',
+        r'\1-flourite',
+        rc,
+    )
+    if count != 1:
+        raise ValueError(f'{file.dst}: thermal service line not found')
+    with open(file_path, 'w') as f:
+        f.write(rc)
+
 
 def lib_fixup_odm_suffix(lib: str, partition: str, *args, **kwargs):
     return f'{lib}_{partition}' if partition == 'odm' else None
@@ -73,10 +88,7 @@ lib_fixups: lib_fixups_user_type = {
 blob_fixups: blob_fixups_user_type = {
     # Only the packaging name changes; keep the stock service and AIDL instance.
     'vendor/etc/init/android.hardware.thermal-service.qti-flourite.rc': blob_fixup()
-        .regex_replace(
-            r'(?m)^service vendor\.thermal-hal /vendor/bin/hw/android\.hardware\.thermal-service\.qti$',
-            'service vendor.thermal-hal /vendor/bin/hw/android.hardware.thermal-service.qti-flourite',
-        ),
+        .call(fixup_thermal_rc),
     'vendor/etc/camera/cameraopt_perf.json': blob_fixup()
         .call(fixup_camera_performance),
     # The device init script selects NXP or TMS before starting any NFC HAL.
