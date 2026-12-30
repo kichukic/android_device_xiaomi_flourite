@@ -330,17 +330,13 @@ FORCED_REFERENCE_LINES = {
     "vendor/bin/hw/android.hardware.thermal-service.qti":
         "vendor/bin/hw/android.hardware.thermal-service.qti:"
         "vendor/bin/hw/android.hardware.thermal-service.qti-flourite;"
-        "REQUIRED=android.hardware.thermal-service.qti-flourite.xml|"
-        "deacfe960f508239da42f56c0d91cac3b4e1c2f1",
+        "REQUIRED=android.hardware.thermal-service.qti-flourite.xml",
     "vendor/etc/init/android.hardware.thermal-service.qti.rc":
         "vendor/etc/init/android.hardware.thermal-service.qti.rc:"
-        "vendor/etc/init/android.hardware.thermal-service.qti-flourite.rc|"
-        "65504c94bd79b9e980a3787d4f4e160bd6a43a02|"
-        "f187e9b86bed54b17d114256aa82649d16da9031",
+        "vendor/etc/init/android.hardware.thermal-service.qti-flourite.rc",
     "vendor/etc/vintf/manifest/android.hardware.thermal-service.qti.xml":
         "vendor/etc/vintf/manifest/android.hardware.thermal-service.qti.xml:"
-        "vendor/etc/vintf/manifest/android.hardware.thermal-service.qti-flourite.xml|"
-        "a9c199b57880910585e4b26f070e7b86db595a42",
+        "vendor/etc/vintf/manifest/android.hardware.thermal-service.qti-flourite.xml",
     # Keep the complete Xiaomi HWC implementation together. The binary and
     # its private C++ libraries must come from the same release to preserve
     # their in-memory ABI. Rename config files to avoid source module names.
