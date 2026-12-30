@@ -1,0 +1,112 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: hijack <hijack@kichukic.local>
+Date: Wed, 30 Dec 2026 02:36:20 +0000
+Subject: [PATCH] SystemUI: header: Decode header images at display size
+
+Pack images were kept in memory at full size, however small the header
+is. Decode them at the size the header can show.
+---
+ .../infinity/header/DaylightHeaderProvider.java    |  2 +-
+ .../infinity/header/HeaderImageLoader.java         | 67 ++++++++++++++++++++++
+ .../infinity/header/StaticHeaderProvider.java      |  2 +-
+ 3 files changed, 69 insertions(+), 2 deletions(-)
+
+diff --git a/packages/SystemUI/src/com/android/systemui/infinity/header/DaylightHeaderProvider.java b/packages/SystemUI/src/com/android/systemui/infinity/header/DaylightHeaderProvider.java
+index 02cf80c6b..ee25aec0c 100644
+--- a/packages/SystemUI/src/com/android/systemui/infinity/header/DaylightHeaderProvider.java
++++ b/packages/SystemUI/src/com/android/systemui/infinity/header/DaylightHeaderProvider.java
+@@ -361,7 +361,7 @@ public class DaylightHeaderProvider implements
+             return null;
+         }
+         if (mCurrentDrawable == null || mCurrentDrawableId != drawableId) {
+-            mCurrentDrawable = mRes.getDrawable(drawableId, null);
++            mCurrentDrawable = HeaderImageLoader.load(mContext, mRes, drawableId);
+             mCurrentDrawableId = drawableId;
+         }
+         return mCurrentDrawable;
+diff --git a/packages/SystemUI/src/com/android/systemui/infinity/header/HeaderImageLoader.java b/packages/SystemUI/src/com/android/systemui/infinity/header/HeaderImageLoader.java
+new file mode 100644
+index 000000000..18e8664b0
+--- /dev/null
++++ b/packages/SystemUI/src/com/android/systemui/infinity/header/HeaderImageLoader.java
+@@ -0,0 +1,67 @@
++/*
++ *  Copyright (C) 2026 Project Infinity X
++ *  Copyright (C) 2026 crDroid Android Project
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ *
++ */
++
++package com.android.systemui.infinity.header;
++
++import android.content.Context;
++import android.content.res.Resources;
++import android.graphics.ImageDecoder;
++import android.graphics.drawable.Drawable;
++import android.util.DisplayMetrics;
++import android.util.Size;
++
++import java.io.IOException;
++
++/** Decodes header images no larger than the header can show them. */
++final class HeaderImageLoader {
++    /** Tallest header the settings offer. */
++    private static final int MAX_HEIGHT_DP = 200;
++
++    private HeaderImageLoader() {}
++
++    static Drawable load(Context context, Resources res, int id) {
++        try {
++            return ImageDecoder.decodeDrawable(ImageDecoder.createSource(res, id),
++                    (decoder, info, source) -> configure(context, decoder, info));
++        } catch (IOException | Resources.NotFoundException e) {
++            // Not an image file: a vector, a color or a layer list
++            return res.getDrawable(id, null);
++        }
++    }
++
++    static void configure(Context context, ImageDecoder decoder, ImageDecoder.ImageInfo info) {
++        DisplayMetrics metrics = context.getResources().getDisplayMetrics();
++        Size target = targetSize(info.getSize(),
++                Math.min(metrics.widthPixels, metrics.heightPixels),
++                Math.round(MAX_HEIGHT_DP * metrics.density));
++        decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
++        decoder.setTargetSize(target.getWidth(), target.getHeight());
++    }
++
++    /** The smallest size that still covers width x height; images are never enlarged. */
++    static Size targetSize(Size image, int width, int height) {
++        float scale = Math.max(width / (float) image.getWidth(),
++                height / (float) image.getHeight());
++        if (scale >= 1f) {
++            return image;
++        }
++        return new Size((int) Math.ceil(image.getWidth() * scale),
++                (int) Math.ceil(image.getHeight() * scale));
++    }
++}
+diff --git a/packages/SystemUI/src/com/android/systemui/infinity/header/StaticHeaderProvider.java b/packages/SystemUI/src/com/android/systemui/infinity/header/StaticHeaderProvider.java
+index d62331e01..2bef043af 100644
+--- a/packages/SystemUI/src/com/android/systemui/infinity/header/StaticHeaderProvider.java
++++ b/packages/SystemUI/src/com/android/systemui/infinity/header/StaticHeaderProvider.java
+@@ -126,7 +126,7 @@ public class StaticHeaderProvider implements
+             return null;
+         }
+         try {
+-            mDrawable = mRes.getDrawable(resId, null);
++            mDrawable = HeaderImageLoader.load(mContext, mRes, resId);
+         } catch (Resources.NotFoundException e) {
+             Log.w(TAG, "Failed to load " + mImage + " from " + mPackageName, e);
+         }

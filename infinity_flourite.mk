@@ -8,13 +8,15 @@
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
+INFINITY_MAINTAINER := hijack
+
 # Inherit some common Lineage stuff.
-$(call inherit-product, vendor/rr/config/common_full_phone.mk)
+$(call inherit-product, vendor/infinity/config/common_full_phone.mk)
 
 # Inherit from flourite device
 $(call inherit-product, device/xiaomi/flourite/device.mk)
 
-PRODUCT_NAME := rr_flourite
+PRODUCT_NAME := infinity_flourite
 PRODUCT_DEVICE := flourite
 PRODUCT_MANUFACTURER := Xiaomi
 PRODUCT_BRAND := Redmi

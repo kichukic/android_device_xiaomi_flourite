@@ -1,24 +1,23 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: hijack <hijack@kichukic.local>
-Date: Tue, 29 Dec 2026 21:13:49 +0000
-Subject: [PATCH] Launcher3: Draw only the visible part of stacked recents
- cards
+Date: Wed, 30 Dec 2026 02:36:20 +0000
+Subject: [PATCH] Launcher3: Draw only the visible part of stacked recents cards
 
-The stack, iOS, OxygenOS and OriginOS styles drew every card in full on
-each scroll step, also the ones under the front card. Skip cards that are
-covered, clip the rest to the strip that shows, and tint the thumbnail
-without a layer.
+The staple, iOS and Oxygen styles drew every card in full on each scroll
+step, also the ones under the front card. Skip cards that are covered,
+clip the rest to the strip that shows, and tint the thumbnail without a
+layer.
 ---
- .../task/thumbnail/TaskThumbnailView.kt       |  17 +++
- .../android/quickstep/views/RecentsView.java  | 122 ++++++++++++++++++
- .../com/android/quickstep/views/TaskView.kt   |  39 +++++-
- 3 files changed, 176 insertions(+), 2 deletions(-)
+ .../quickstep/task/thumbnail/TaskThumbnailView.kt  |  18 +++
+ .../com/android/quickstep/views/RecentsView.java   | 142 +++++++++++++++++++++
+ .../src/com/android/quickstep/views/TaskView.kt    |  27 ++++
+ 3 files changed, 187 insertions(+)
 
 diff --git a/quickstep/src/com/android/quickstep/task/thumbnail/TaskThumbnailView.kt b/quickstep/src/com/android/quickstep/task/thumbnail/TaskThumbnailView.kt
-index c6efe09..2b5ee38 100644
+index 72e25c68..6327f356 100644
 --- a/quickstep/src/com/android/quickstep/task/thumbnail/TaskThumbnailView.kt
 +++ b/quickstep/src/com/android/quickstep/task/thumbnail/TaskThumbnailView.kt
-@@ -70,6 +70,7 @@ class TaskThumbnailView : FrameLayout, ViewPool.Reusable {
+@@ -82,6 +82,7 @@ class TaskThumbnailView : FrameLayout, ViewPool.Reusable {
  
      var cornerRadius: Float = 0f
          set(value) {
@@ -26,7 +25,7 @@ index c6efe09..2b5ee38 100644
              field = value
              invalidateOutline()
          }
-@@ -103,6 +104,8 @@ class TaskThumbnailView : FrameLayout, ViewPool.Reusable {
+@@ -122,6 +123,8 @@ class TaskThumbnailView : FrameLayout, ViewPool.Reusable {
      override fun onAttachedToWindow() {
          super.onAttachedToWindow()
          clipToOutline = true
@@ -35,7 +34,7 @@ index c6efe09..2b5ee38 100644
          outlineProvider =
              object : ViewOutlineProvider() {
                  override fun getOutline(view: View, outline: Outline) {
-@@ -154,6 +157,20 @@ class TaskThumbnailView : FrameLayout, ViewPool.Reusable {
+@@ -199,6 +202,21 @@ class TaskThumbnailView : FrameLayout, ViewPool.Reusable {
          dimAlpha[ScrimViewAlpha.TintAmount.ordinal].value = tintAmount
      }
  
@@ -43,6 +42,7 @@ index c6efe09..2b5ee38 100644
 +    val isOpaqueCard: Boolean
 +        get() {
 +            if (visibility != VISIBLE || alpha != 1f) return false
++            if (privacyOverlay != PrivacyOverlay.None) return false
 +            val background =
 +                when (val state = uiState) {
 +                    is SnapshotSplash -> state.snapshot.backgroundColor
@@ -57,10 +57,20 @@ index c6efe09..2b5ee38 100644
          dimAlpha[ScrimViewAlpha.MenuProgress.ordinal].value = progress * MAX_SCRIM_ALPHA
      }
 diff --git a/quickstep/src/com/android/quickstep/views/RecentsView.java b/quickstep/src/com/android/quickstep/views/RecentsView.java
-index 8999742..e99883c 100644
+index a4b1c77a..fdd8896c 100644
 --- a/quickstep/src/com/android/quickstep/views/RecentsView.java
 +++ b/quickstep/src/com/android/quickstep/views/RecentsView.java
-@@ -995,6 +995,16 @@ public abstract class RecentsView<
+@@ -593,6 +593,9 @@ public abstract class RecentsView<
+     private boolean mEnableOverlap = false;
+     private String mRecentsStyle = "default";
+     private float mScrollScale = 0.85f;
++    private final RectF mStackFrontRect = new RectF();
++    private final RectF mStackCardRect = new RectF();
++    private final Rect mStackClip = new Rect();
+     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener mPrefListener =
+             (prefs, key) -> {
+                 if (LauncherPrefs.RECENTS_STYLE.getSharedPrefKey().equals(key)) {
+@@ -1016,6 +1019,16 @@ public abstract class RecentsView<
          }
      }
  
@@ -77,17 +87,7 @@ index 8999742..e99883c 100644
      @Override
      protected boolean canScroll(float absVScroll, float absHScroll) {
          if (isModal()) {
-@@ -1122,6 +1132,9 @@ public abstract class RecentsView<
- 
-     private String mRecentsStyle = "default";
-     private final RecentsStyle mTaskStyle = new RecentsStyle();
-+    private final RectF mStackFrontRect = new RectF();
-+    private final RectF mStackCardRect = new RectF();
-+    private final Rect mStackClip = new Rect();
- 
-     public void updateOverlapState() {
-         mRecentsStyle = LauncherPrefs.RECENTS_STYLE.get(getContext());
-@@ -1620,6 +1633,7 @@ public abstract class RecentsView<
+@@ -1623,6 +1636,7 @@ public abstract class RecentsView<
      @Override
      protected void onPageEndTransition() {
          super.onPageEndTransition();
@@ -95,26 +95,26 @@ index 8999742..e99883c 100644
          ActiveGestureProtoLogProxy.logOnPageEndTransition(getNextPage());
          if (!mContainer.getDeviceProfile().getDeviceProperties().isLargeScreen()) {
              mActionsView.updateDisabledFlags(OverviewActionsView.DISABLED_SCROLLING, false);
-@@ -4093,6 +4107,7 @@ public abstract class RecentsView<
-         }
-         updateCurveProperties();
-         doScrollScale();
+@@ -6117,6 +6131,11 @@ public abstract class RecentsView<
+     }
+ 
+     private void doScrollScale() {
++        applyScrollScale();
 +        updateStackCover();
-         if (mEnableOverlap && mEnableDrawingLiveTile && mRemoteTargetHandles != null) {
-             redrawLiveTile();
-         }
-@@ -5888,9 +5903,116 @@ public abstract class RecentsView<
-     void updateTaskRecentsStyle(TaskView taskView) {
-         if (mEnableOverlap) {
-             updateTaskRecentsStyle(taskView, indexOfChild(taskView));
-+            updateStackCover();
-+        }
 +    }
 +
++    private void applyScrollScale() {
+         if (showAsGrid() || mContainer.getDeviceProfile().getDeviceProperties().isLargeScreen()) return;
+         if (!isPageScrollsInitialized()) return;
+ 
+@@ -6245,6 +6264,129 @@ public abstract class RecentsView<
+         }
+     }
+ 
 +    /**
 +     * While a stack scrolls, finds the cards that the one in front hides completely and clips the
-+     * others to the strip that can be seen. Older cards are deeper, so each card only has to be
-+     * compared with the last one that can be seen.
++     * others to the strip that can be seen. Cards get deeper to both sides of the top one, so each
++     * card only has to be compared with the last one that can be seen.
 +     */
 +    private void updateStackCover() {
 +        boolean canCover = isPageInTransition() && isStackRecentsStyleActive()
@@ -122,23 +122,35 @@ index 8999742..e99883c 100644
 +                && mAdjacentPageHorizontalOffset == 0f && getScaleX() == 1f
 +                && !isSplitSelectionActive()
 +                && !(mEnableDrawingLiveTile && mRemoteTargetHandles != null);
-+        TaskView front = null;
-+        boolean changed = false;
++        int topIndex = -1;
++        float topZ = Float.NEGATIVE_INFINITY;
 +        for (int i = 0; i < getChildCount(); i++) {
++            if (getChildAt(i) instanceof TaskView taskView && taskView.getTranslationZ() > topZ) {
++                topZ = taskView.getTranslationZ();
++                topIndex = i;
++            }
++        }
++        if (topIndex < 0) {
++            return;
++        }
++        updateStackCover(canCover, topIndex, 1);
++        updateStackCover(canCover, topIndex, -1);
++    }
++
++    private void updateStackCover(boolean canCover, int topIndex, int step) {
++        TaskView front = null;
++        for (int i = topIndex; i >= 0 && i < getChildCount(); i += step) {
 +            if (!(getChildAt(i) instanceof TaskView taskView)) {
 +                continue;
 +            }
-+            boolean covered = canCover && front != null
-+                    && taskView.getTranslationZ() < front.getTranslationZ()
-+                    && isCardCovered(taskView, front);
++            boolean behind = canCover && front != null
++                    && taskView.getTranslationZ() < front.getTranslationZ();
++            boolean covered = behind && isCardCovered(taskView, front);
 +            if (covered != taskView.isCoveredInStack()) {
 +                taskView.setCoveredInStack(covered);
-+                changed = true;
++                invalidate();
 +            }
-+            boolean clipped = canCover && !covered && front != null
-+                    && taskView.getTranslationZ() < front.getTranslationZ()
-+                    && getVisibleStrip(taskView, front, mStackClip);
-+            if (clipped) {
++            if (behind && !covered && getVisibleStrip(taskView, front, mStackClip)) {
 +                taskView.setClipBounds(mStackClip);
 +            } else if (taskView.getClipBounds() != null) {
 +                taskView.setClipBounds(null);
@@ -147,11 +159,14 @@ index 8999742..e99883c 100644
 +                front = taskView;
 +            }
 +        }
-+        if (changed) {
-+            invalidate();
-         }
-     }
- 
++    }
++
++    private void getCardBounds(TaskView card, RectF outRect) {
++        outRect.set(0f, 0f, card.getWidth(), card.getHeight());
++        card.getMatrix().mapRect(outRect);
++        outRect.offset(card.getLeft(), card.getTop());
++    }
++
 +    private boolean isCardCovered(TaskView card, TaskView front) {
 +        RectF frontRect = mStackFrontRect;
 +        float radius = front.getOpaqueCardBounds(frontRect);
@@ -159,9 +174,7 @@ index 8999742..e99883c 100644
 +            return false;
 +        }
 +        RectF cardRect = mStackCardRect;
-+        cardRect.set(0f, 0f, card.getWidth(), card.getHeight());
-+        card.getMatrix().mapRect(cardRect);
-+        cardRect.offset(card.getLeft(), card.getTop());
++        getCardBounds(card, cardRect);
 +
 +        // A card may reach past the front one only where both are already off the screen.
 +        float gap = 0f;
@@ -183,7 +196,7 @@ index 8999742..e99883c 100644
 +    }
 +
 +    /**
-+     * Puts the part of {@code card} that sticks out to the left of {@code front} in
++     * Puts the part of {@code card} that sticks out on one side of {@code front} in
 +     * {@code outClip}, in the card's own coordinates. Returns false if other parts can be seen.
 +     */
 +    private boolean getVisibleStrip(TaskView card, TaskView front, Rect outClip) {
@@ -194,19 +207,23 @@ index 8999742..e99883c 100644
 +            return false;
 +        }
 +        RectF cardRect = mStackCardRect;
-+        cardRect.set(0f, 0f, card.getWidth(), card.getHeight());
-+        card.getMatrix().mapRect(cardRect);
-+        cardRect.offset(card.getLeft(), card.getTop());
-+        if (cardRect.top < frontRect.top || cardRect.bottom > frontRect.bottom
-+                || cardRect.right > frontRect.right) {
++        getCardBounds(card, cardRect);
++        if (cardRect.top < frontRect.top || cardRect.bottom > frontRect.bottom) {
 +            return false;
 +        }
-+        // The rounded corners of the front card leave a bit more open than its left edge.
-+        int right = (int) Math.ceil((frontRect.left + radius - cardRect.left) / scale) + 1;
-+        if (right <= 0 || right >= card.getWidth()) {
++        // The rounded corners of the front card leave a bit more open than its edge.
++        int left = 0;
++        int right = card.getWidth();
++        if (cardRect.right <= frontRect.right) {
++            right = (int) Math.ceil((frontRect.left + radius - cardRect.left) / scale) + 1;
++        } else if (cardRect.left >= frontRect.left) {
++            left = (int) Math.floor((frontRect.right - radius - cardRect.left) / scale) - 1;
++        }
++        if (left < 0 || right > card.getWidth() || left >= right
++                || right - left == card.getWidth()) {
 +            return false;
 +        }
-+        outClip.set(0, 0, right, card.getHeight());
++        outClip.set(left, 0, right, card.getHeight());
 +        return true;
 +    }
 +
@@ -217,35 +234,27 @@ index 8999742..e99883c 100644
 +                : radius - (float) Math.sqrt(radius * radius - inside * inside);
 +    }
 +
-     private void updateTaskRecentsStyle(TaskView taskView, int index) {
-         if (!isCustomRecentsStyleActive() && taskView.getRecentsScale() == 1f
-                 && taskView.getRecentsPrimaryTranslation() == 0f) {
+     private void applyKamiStyle(TaskView tv, View child, float dist, float absDist, 
+                               float childSize, float baseScale, float overlapFactor) {
+         float stapleDistance = childSize * 0.60f;
 diff --git a/quickstep/src/com/android/quickstep/views/TaskView.kt b/quickstep/src/com/android/quickstep/views/TaskView.kt
-index 6b8f616..941a2de 100644
+index 81c0e176..55aae17f 100644
 --- a/quickstep/src/com/android/quickstep/views/TaskView.kt
 +++ b/quickstep/src/com/android/quickstep/views/TaskView.kt
-@@ -30,6 +30,7 @@ import android.graphics.Color
- import android.graphics.Paint
+@@ -28,6 +28,7 @@ import android.content.res.Configuration
+ import android.graphics.Canvas
  import android.graphics.PointF
  import android.graphics.Rect
 +import android.graphics.RectF
  import android.graphics.drawable.Drawable
  import android.os.Bundle
  import android.util.AttributeSet
-@@ -419,6 +420,38 @@ constructor(
-         applyTranslationY()
+@@ -1788,6 +1789,30 @@ constructor(
+         settledProgressGesture = if (isVisible) 1f else 0f
      }
  
 +    /** The cards in front hide this one, so RecentsView does not draw it. */
 +    var isCoveredInStack = false
-+        set(value) {
-+            if (field == value) return
-+            field = value
-+            if (!value) {
-+                updateFullscreenParams()
-+                applyColorTint()
-+            }
-+        }
 +
 +    /**
 +     * Puts the opaque part of the card in [outRect], in RecentsView coordinates without scroll.
@@ -268,33 +277,15 @@ index 6b8f616..941a2de 100644
 +        return thumbnailFullscreenParams.currentCornerRadius * scaleX
 +    }
 +
-     private var recentsEdgeAlpha = 0f
-     private val recentsEdgePaint by lazy {
-         Paint(Paint.ANTI_ALIAS_FLAG).apply {
-@@ -456,7 +489,7 @@ constructor(
-     fun setRecentsDim(amount: Float) {
-         if (recentsDimAmount == amount) return
-         recentsDimAmount = amount
--        applyColorTint()
-+        if (!isCoveredInStack) applyColorTint()
-     }
- 
-     var modalScale = 1f
-@@ -1869,7 +1902,7 @@ constructor(
-                 Utilities.mapRange(modalness, 1f, modalScale)
-         scaleX = scale
-         scaleY = scale
--        updateFullscreenParams()
-+        if (!isCoveredInStack) updateFullscreenParams()
-     }
- 
-     private fun applyTranslationX() {
-@@ -1986,6 +2019,8 @@ constructor(
+     /** Set a color tint on the snapshot and supporting views. */
+     open fun setColorTint(amount: Float, tintColor: Int) {
+         // RecentsView's COLOR_TINT animates between 0 and 0.5f, we want to hide the app chip menu.
+@@ -1938,6 +1963,8 @@ constructor(
              splitSelectTranslationY = 0f
          }
          dismissScale = 1f
 +        isCoveredInStack = false
 +        clipBounds = null
-         recentsScale = 1f
-         setRecentsTranslation(0f)
-         setRecentsDim(0f)
+         translationZ = 0f
+         setIconVisibleForGesture(true)
+         settledProgressDismiss = 1f

@@ -33,6 +33,7 @@ patches=(
     'vendor/qcom/opensource/vibrator:0008-vibrator-support-ics-haptics.patch'
     'hardware/qcom-caf/sm8650/audio/primary-hal:0009-audio-support-xiaomi-prebuilt-stack.patch'
     'packages/apps/Launcher3:0010-launcher-draw-visible-recents-cards.patch'
+    'frameworks/base:0011-systemui-decode-header-images-at-display-size.patch'
 )
 pending=()
 
