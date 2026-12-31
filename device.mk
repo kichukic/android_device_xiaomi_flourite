@@ -368,6 +368,7 @@ PRODUCT_PACKAGES += \
     ApertureOverlayFlourite \
     CarrierConfigOverlayFlourite \
     FrameworkOverlayFlourite \
+    FrameworkOverlayFlouriteCN \
     LineageSDKOverlayFlourite \
     LineageSettingsOverlayFlourite \
     NfcOverlayFlourite \
