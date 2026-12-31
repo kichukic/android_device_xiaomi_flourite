@@ -9,6 +9,9 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
 # Inherit some common Lineage stuff.
+# Ships the fingerprint icon and animation packs
+TARGET_HAS_UDFPS := true
+
 $(call inherit-product, vendor/rr/config/common_full_phone.mk)
 
 # Inherit from flourite device
