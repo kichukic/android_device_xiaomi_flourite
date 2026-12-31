@@ -25,9 +25,14 @@ public class MainActivity extends Activity {
     // Order follows the preset ids in the phone's dax-default.xml; 0 is off
     private static final String[] EQUALIZERS = {"Off", "Detailed", "Balanced", "Warm"};
     private static final int MAX_DIALOGUE = 16;
+    private static final int MIN_WIDTH = 4;
+    private static final int MAX_WIDTH = 64;
+    private static final int PRESETS_PER_ROW = 3;
     private static final String[][] PRESETS = {
             {"Flat", "0,0,0,0,0,0,0,0,0,0"},
             {"Bass", "96,72,40,8,0,0,0,0,0,0"},
+            {"Rock", "64,40,8,-16,-16,0,24,40,48,48"},
+            {"Pop", "24,32,24,8,0,8,24,32,32,24"},
             {"Vocal", "-32,-24,0,24,48,56,48,24,0,-16"},
             {"Treble", "0,0,0,0,0,8,24,48,72,88"},
     };
@@ -44,7 +49,9 @@ public class MainActivity extends Activity {
     private TextView detail;
     private LinearLayout controls;
     private SeekBar dialogue;
-    private LinearLayout customCard;
+    private SeekBar width;
+    private LinearLayout widthRow;
+    private LinearLayout bassCard;
     private EqualizerView equalizer;
 
     @Override
@@ -68,13 +75,11 @@ public class MainActivity extends Activity {
         root.addView(detail, wide(4));
 
         controls = column();
-        customCard = customCard();
-        controls.addView(customCard, wide(0));
+        bassCard = card(toggle("Bass boost", "Deeper and fuller low notes", Setting.BASS));
+        controls.addView(bassCard, wide(0));
+        controls.addView(graphicCard(), wide(12));
         controls.addView(equalizerCard(), wide(12));
-        controls.addView(card(
-                toggle("Surround on speakers", "Wider sound from the phone", Setting.SPEAKER_SURROUND),
-                toggle("Surround on headphones", "Sound from all around you", Setting.HEADPHONE_SURROUND)),
-                wide(12));
+        controls.addView(surroundCard(), wide(12));
         controls.addView(dialogueCard(), wide(12));
         controls.addView(card(
                 toggle("Volume leveler", "Keeps loud and quiet parts closer", Setting.VOLUME_LEVELER)),
@@ -171,10 +176,15 @@ public class MainActivity extends Activity {
         return card(box);
     }
 
-    private LinearLayout customCard() {
+    private LinearLayout graphicCard() {
         equalizer = new EqualizerView(this, gains -> DolbyService.setGains(this, gains));
-        LinearLayout row = new LinearLayout(this);
+        LinearLayout rows = column();
+        LinearLayout row = null;
         for (int i = 0; i < PRESETS.length; i++) {
+            if (i % PRESETS_PER_ROW == 0) {
+                row = new LinearLayout(this);
+                rows.addView(row, wide(8));
+            }
             int[] gains = Gains.read(PRESETS[i][1]);
             TextView chip = label(PRESETS[i][0], 13, Palette.TEXT);
             chip.setGravity(Gravity.CENTER);
@@ -189,7 +199,7 @@ public class MainActivity extends Activity {
             });
             LinearLayout.LayoutParams size =
                     new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
-            if (i > 0) size.setMarginStart(px(8));
+            if (i % PRESETS_PER_ROW > 0) size.setMarginStart(px(8));
             row.addView(chip, size);
         }
         LinearLayout box = column();
@@ -198,19 +208,38 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams size = wide(8);
         size.height = px(230);
         box.addView(equalizer, size);
-        box.addView(row, wide(8));
+        box.addView(rows, wide(0));
         return card(box);
     }
 
     private LinearLayout dialogueCard() {
-        dialogue = new SeekBar(this);
-        dialogue.setMin(1);
-        dialogue.setMax(MAX_DIALOGUE);
-        dialogue.setContentDescription("Dialogue strength");
-        dialogue.setProgressTintList(ColorStateList.valueOf(Palette.ACCENT));
-        dialogue.setThumbTintList(ColorStateList.valueOf(Palette.TEXT));
-        dialogue.setPadding(px(8), px(8), px(8), px(16));
-        dialogue.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+        dialogue = slider("Dialogue strength", 1, MAX_DIALOGUE, Setting.DIALOGUE_AMOUNT);
+        LinearLayout box = card(toggle("Dialogue enhancer", "Makes voices easier to hear", Setting.DIALOGUE));
+        box.addView(dialogue, wide(0));
+        return box;
+    }
+
+    private LinearLayout surroundCard() {
+        width = slider("Headphone width", MIN_WIDTH, MAX_WIDTH, Setting.HEADPHONE_WIDTH);
+        LinearLayout box = card(
+                toggle("Surround on speakers", "Wider sound from the phone", Setting.SPEAKER_SURROUND),
+                toggle("Surround on headphones", "Sound from all around you", Setting.HEADPHONE_SURROUND));
+        widthRow = column();
+        widthRow.addView(label("Headphone width", 13, Palette.TEXT_DIM), wide(4));
+        widthRow.addView(width, wide(0));
+        box.addView(widthRow, wide(0));
+        return box;
+    }
+
+    private SeekBar slider(String name, int min, int max, Setting setting) {
+        SeekBar view = new SeekBar(this);
+        view.setMin(min);
+        view.setMax(max);
+        view.setContentDescription(name);
+        view.setProgressTintList(ColorStateList.valueOf(Palette.ACCENT));
+        view.setThumbTintList(ColorStateList.valueOf(Palette.TEXT));
+        view.setPadding(px(8), px(8), px(8), px(16));
+        view.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar bar, int value, boolean fromUser) {}
 
@@ -219,12 +248,10 @@ public class MainActivity extends Activity {
 
             @Override
             public void onStopTrackingTouch(SeekBar bar) {
-                DolbyService.setSetting(MainActivity.this, Setting.DIALOGUE_AMOUNT, bar.getProgress());
+                DolbyService.setSetting(MainActivity.this, setting, bar.getProgress());
             }
         });
-        LinearLayout box = card(toggle("Dialogue enhancer", "Makes voices easier to hear", Setting.DIALOGUE));
-        box.addView(dialogue, wide(0));
-        return box;
+        return view;
     }
 
     private LinearLayout toggle(String name, String summary, Setting setting) {
@@ -296,9 +323,10 @@ public class MainActivity extends Activity {
             detail.setText(wanted ? profile.summary : "Dolby is off");
         }
 
-        customCard.setVisibility(profile == Profile.CUSTOM ? View.VISIBLE : View.GONE);
         if (!equalizer.isTouched()) equalizer.show(DolbyService.savedGains(this));
         controls.setAlpha(running ? 1f : 0.4f);
+        bassCard.setVisibility(supported(running, Setting.BASS));
+        widthRow.setVisibility(supported(running, Setting.HEADPHONE_WIDTH));
         for (int i = 0; i < equalizers.size(); i++) {
             TextView chip = equalizers.get(i);
             boolean selected = running && value(Setting.EQUALIZER) == i;
@@ -310,9 +338,15 @@ public class MainActivity extends Activity {
             entry.getValue().setChecked(value(entry.getKey()) > 0);
         }
         dialogue.setProgress(value(Setting.DIALOGUE_AMOUNT));
+        width.setProgress(value(Setting.HEADPHONE_WIDTH));
         enable(controls, running);
         dialogue.setEnabled(running && value(Setting.DIALOGUE) > 0);
+        width.setEnabled(running && value(Setting.HEADPHONE_SURROUND) > 0);
         refreshing = false;
+    }
+
+    private static int supported(boolean running, Setting setting) {
+        return running && !DolbyService.values.containsKey(setting) ? View.GONE : View.VISIBLE;
     }
 
     private static int value(Setting setting) {

@@ -45,8 +45,13 @@ public class DolbyService extends Service {
         return profile.name() + "." + setting.name();
     }
 
+    /** Custom keeps the key from the time it was the only profile with an equalizer. */
+    private static String gainsKey(Profile profile) {
+        return profile == Profile.CUSTOM ? PREF_GAINS : profile.name() + "." + PREF_GAINS;
+    }
+
     static boolean isWanted(Context context) {
-        return prefs(context).getBoolean(PREF_ON, false);
+        return prefs(context).getBoolean(PREF_ON, true);
     }
 
     static Profile savedProfile(Context context) {
@@ -70,18 +75,18 @@ public class DolbyService extends Service {
     }
 
     static int[] savedGains(Context context) {
-        return Gains.read(prefs(context).getString(PREF_GAINS, null));
+        return Gains.read(prefs(context).getString(gainsKey(savedProfile(context)), null));
     }
 
     static void setGains(Context context, int[] gains) {
-        prefs(context).edit().putString(PREF_GAINS, Gains.write(gains)).apply();
+        prefs(context).edit().putString(gainsKey(savedProfile(context)), Gains.write(gains)).apply();
         update(context);
     }
 
     static void resetProfile(Context context) {
         SharedPreferences.Editor editor = prefs(context).edit();
         for (Setting s : Setting.values()) editor.remove(key(savedProfile(context), s));
-        if (savedProfile(context) == Profile.CUSTOM) editor.remove(PREF_GAINS);
+        editor.remove(gainsKey(savedProfile(context)));
         editor.apply();
         context.startForegroundService(
                 new Intent(context, DolbyService.class).putExtra(EXTRA_RESET, true));
@@ -131,7 +136,7 @@ public class DolbyService extends Service {
     }
 
     private boolean hasSavedGains(Profile profile) {
-        return profile == Profile.CUSTOM && prefs(this).contains(PREF_GAINS);
+        return prefs(this).contains(gainsKey(profile));
     }
 
     /** The engine applies changes a moment later while sound is playing, so read back until they match. */
@@ -156,7 +161,14 @@ public class DolbyService extends Service {
         int id = dap.getProfile();
         if (id != profile.id) return profile.title + " (still " + id + ")";
         for (Setting s : Setting.values()) {
-            int value = dap.getSetting(profile.id, s);
+            int value;
+            try {
+                value = dap.getSetting(profile.id, s);
+            } catch (Exception e) {
+                if (!s.optional) throw e;
+                values.remove(s);
+                continue;
+            }
             values.put(s, value);
             if (prefs(this).getInt(key(profile, s), value) != value) return s + " (still " + value + ")";
         }
