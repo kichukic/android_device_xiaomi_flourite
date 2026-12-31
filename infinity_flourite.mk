@@ -10,6 +10,9 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
 INFINITY_MAINTAINER := hijack
 
+# Ships the fingerprint icon and animation packs
+TARGET_HAS_UDFPS := true
+
 # Inherit some common Lineage stuff.
 $(call inherit-product, vendor/infinity/config/common_full_phone.mk)
 
