@@ -14,7 +14,7 @@ the toolchain paths and host dependencies.
 Extract proprietary files into `vendor/xiaomi/flourite` using `extract-files.py`.
 Camera blob corrections are applied during extraction.
 
-Not built or tested yet on OS4.
+Built and booting on OS4 with Resurrection Remix.
 
 Use extracted stock **OS4.0.1.0.XPRMIXM** as the base and
 **OS4.0.1.0.XPRCNXM** for the CN camera/NFC additions and radio firmware:
